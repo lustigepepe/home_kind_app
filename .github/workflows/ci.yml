@@ -5,23 +5,23 @@ on:
       - l10n_develop
       - gh-pages
     paths-ignore:
-      - '*.md'
-      - 'LICENSE'
-      - 'monitoring/grafana-dashboard.json'
-      - 'screenshots/**'
+      - "*.md"
+      - "LICENSE"
+      - "monitoring/grafana-dashboard.json"
+      - "screenshots/**"
     tags-ignore:
-      - '*'
+      - "*"
   pull_request:
     paths-ignore:
-      - '*.md'
-      - 'LICENSE'
-      - 'data/static/i18n/*.json'
-      - 'frontend/src/assets/i18n/*.json'
+      - "*.md"
+      - "LICENSE"
+      - "data/static/i18n/*.json"
+      - "frontend/src/assets/i18n/*.json"
 env:
   NODE_DEFAULT_VERSION: 24
   NPM_VERSION: 11.19.1
   NODE_OPTIONS: "--max_old_space_size=4096"
-  CYCLONEDX_NPM_VERSION: '^2.0.0||^3.0.0||^4.0.0'   # keep in sync with package.json
+  CYCLONEDX_NPM_VERSION: "^2.0.0||^3.0.0||^4.0.0" # keep in sync with package.json
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -71,7 +71,6 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - name: "Install application"
-        if: github.repository == 'juice-shop/juice-shop' || (github.repository != 'juice-shop/juice-shop' && matrix.os == 'ubuntu-latest' && matrix.node-version == '24')
         run: |
           npm install --global npm@${{ env.NPM_VERSION }}
           npm ci
@@ -252,7 +251,7 @@ jobs:
           start: npm start
           wait-on: http://127.0.0.1:3000
           wait-on-timeout: 90
-          record: true
+          record: false
         env:
           SOLUTIONS_WEBHOOK: ${{ secrets.E2E_SOLUTIONS_WEBHOOK }}
           ALCHEMY_API_KEY: ${{ secrets.ALCHEMY_API_KEY }}
@@ -261,7 +260,7 @@ jobs:
   smoke-test:
     runs-on: ubuntu-latest
     env:
-      TYPESCRIPT_VERSION: '^6.0.3' # keep in sync with package.json
+      TYPESCRIPT_VERSION: "^6.0.3" # keep in sync with package.json
     steps:
       - name: "Check out Git repository"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
@@ -305,7 +304,15 @@ jobs:
         run: docker compose -f docker-compose.test.yml up --exit-code-from sut
   docker:
     if: github.repository == 'juice-shop/juice-shop' && github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master')
-    needs: [frontend-test, server-test, api-test, e2e-test, custom-config-test, docker-test]
+    needs:
+      [
+        frontend-test,
+        server-test,
+        api-test,
+        e2e-test,
+        custom-config-test,
+        docker-test,
+      ]
     runs-on: ubuntu-latest
     steps:
       - name: "Check out Git repository"
